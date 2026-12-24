@@ -2,12 +2,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install",
-  "framework": null,
+  "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!api).*)",
+      "source": "/((?!assets|models|photos).*)",
       "destination": "/index.html"
     }
   ]
 }
-

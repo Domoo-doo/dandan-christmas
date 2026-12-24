@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { TreeMode } from '../types';
+import { BgmTrackInfo } from '../utils/christmasBgm';
 
 interface UIOverlayProps {
   mode: TreeMode;
@@ -8,9 +9,28 @@ interface UIOverlayProps {
   hasPhotos: boolean;
   uploadedPhotos: string[];
   isSharedView: boolean;
+  isBuiltInAlbum?: boolean;
+  onOpenPhotoShowcase?: () => void;
+  isMusicPlaying?: boolean;
+  currentTrack?: BgmTrackInfo;
+  onToggleMusic?: () => void;
+  onNextTrack?: () => void;
 }
 
-export const UIOverlay: React.FC<UIOverlayProps> = ({ mode, onToggle, onPhotosUpload, hasPhotos, uploadedPhotos, isSharedView }) => {
+export const UIOverlay: React.FC<UIOverlayProps> = ({
+  mode,
+  onToggle,
+  onPhotosUpload,
+  hasPhotos,
+  uploadedPhotos,
+  isSharedView,
+  isBuiltInAlbum = false,
+  onOpenPhotoShowcase,
+  isMusicPlaying = false,
+  currentTrack,
+  onToggleMusic,
+  onNextTrack
+}) => {
   const isFormed = mode === TreeMode.FORMED;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isSharing, setIsSharing] = useState(false);
@@ -219,11 +239,65 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({ mode, onToggle, onPhotosUp
   return (
     <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-10">
       
+      {/* Top-Left Dreamy Pink BGM Controller */}
+      {onToggleMusic && (
+        <div
+          className="absolute top-10 left-10 z-30 flex items-center gap-2 pointer-events-auto"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={onToggleMusic}
+            title={isMusicPlaying ? '暂停圣诞音乐' : '播放圣诞音乐'}
+            className="group flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-[#F4A9C8]/70 bg-[#1f0a21]/70 backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-[#FF8FAB]/25 hover:shadow-[0_0_20px_rgba(255,143,171,0.55)]"
+          >
+            {/* Animated Equalizer Bars or Play Icon */}
+            <span className="flex items-end justify-center gap-[2.5px] w-4 h-3.5">
+              {isMusicPlaying ? (
+                <>
+                  <span className="w-[2.5px] h-full bg-[#FFB7D5] rounded-full origin-bottom animate-eq-1" />
+                  <span className="w-[2.5px] h-full bg-[#FFF0F6] rounded-full origin-bottom animate-eq-2" />
+                  <span className="w-[2.5px] h-full bg-[#FF85C0] rounded-full origin-bottom animate-eq-3" />
+                </>
+              ) : (
+                <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5 text-[#FFB7D5]">
+                  <path d="M4.5 2.8v10.4L13 8 4.5 2.8z" />
+                </svg>
+              )}
+            </span>
+
+            <span className="flex flex-col items-start leading-tight">
+              <span className="font-serif text-xs text-[#FFE5F1] tracking-wide">
+                {currentTrack?.title || '圣诞音乐'}
+              </span>
+              <span className="text-[10px] text-[#FFB7D5]/75">
+                {isMusicPlaying ? (currentTrack?.subtitle || 'Playing') : '点击开启 BGM'}
+              </span>
+            </span>
+          </button>
+
+          {onNextTrack && (
+            <button
+              onClick={onNextTrack}
+              title="切换下一首圣诞曲目"
+              aria-label="切换下一首圣诞曲目"
+              className="w-9 h-9 rounded-full border border-[#F4A9C8]/60 bg-[#1f0a21]/70 backdrop-blur-md text-[#FFD1E6] hover:text-white hover:border-white hover:bg-[#FF8FAB]/25 hover:shadow-[0_0_16px_rgba(255,143,171,0.5)] transition-all flex items-center justify-center"
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5">
+                <path d="M3 3.2v9.6L9.8 8 3 3.2zm7.8 0h1.7v9.6h-1.7V3.2z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Header */}
       <header className="absolute top-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
-        <h1 className="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-[#F5E6BF] to-[#D4AF37] font-serif drop-shadow-lg tracking-wider text-center">
+        <h1 className="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FF85C0] via-[#FFF2F8] to-[#F3B8FF] font-serif drop-shadow-[0_0_28px_rgba(255,112,184,0.7)] tracking-wider text-center">
           Merry Christmas
         </h1>
+        <p className="mt-1.5 text-[11px] md:text-xs uppercase tracking-[0.38em] text-[#FFD4EB]/75 font-serif">
+          Pink Stardust Dream
+        </p>
       </header>
 
       {/* Right Bottom Action Area */}
@@ -239,31 +313,64 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({ mode, onToggle, onPhotosUp
           className="hidden"
         />
 
+        {/* Mode Toggle & Photo Showcase Controls */}
+        <div className="flex items-center gap-3">
+          {hasPhotos && onOpenPhotoShowcase && (
+            <button
+              onClick={onOpenPhotoShowcase}
+              className="group px-5 py-2.5 border border-[#F4A9C8] bg-[#1f0a21]/65 backdrop-blur-md transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,143,171,0.7)] hover:border-white hover:bg-[#FF8FAB]/25"
+            >
+              <span className="relative z-10 font-serif text-sm md:text-base text-[#FFE5F1] tracking-[0.08em] group-hover:text-white transition-colors whitespace-nowrap">
+                查看照片 ({uploadedPhotos.length})
+              </span>
+            </button>
+          )}
+          <button
+            onClick={onToggle}
+            className="group px-5 py-2.5 border border-[#F4A9C8] bg-[#1f0a21]/65 backdrop-blur-md transition-all duration-300 hover:shadow-[0_0_22px_rgba(255,143,171,0.7)] hover:border-white hover:bg-[#FF8FAB]/25"
+          >
+            <span className="relative z-10 font-serif text-sm md:text-base text-[#FFB7D5] tracking-[0.08em] group-hover:text-white transition-colors whitespace-nowrap">
+              {isFormed ? '展开圣诞树' : '恢复圣诞树'}
+            </span>
+          </button>
+        </div>
+
         {/* Shared View: Show "制作我的圣诞树" button */}
-        {isSharedView && (
+        {!isBuiltInAlbum && isSharedView && (
           <button
             onClick={handleCreateMine}
-            className="group px-6 py-3 border-2 border-[#D4AF37] bg-black/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_#D4AF37] hover:border-[#fff] hover:bg-[#D4AF37]/20"
+            className="group px-6 py-3 border-2 border-[#F4A9C8] bg-[#1f0a21]/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,143,171,0.8)] hover:border-white hover:bg-[#FF8FAB]/25"
           >
-            <span className="relative z-10 font-serif text-base md:text-lg text-[#D4AF37] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
+            <span className="relative z-10 font-serif text-base md:text-lg text-[#FFB7D5] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
               制作我的圣诞树
             </span>
           </button>
         )}
 
-        {/* Not Shared View: Show upload and share controls */}
-        {!isSharedView && (
+        {/* Not Shared View & Not Built-in Gift Album: Show upload and share controls */}
+        {!isBuiltInAlbum && !isSharedView && (
           <>
-            {/* Upload Button - Show when no photos */}
-            {!hasPhotos && (
+            {/* Upload / Re-upload Button */}
+            {!hasPhotos ? (
               <button
                 onClick={handleUploadClick}
-                className="group px-6 py-3 border-2 border-[#D4AF37] bg-black/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_#D4AF37] hover:border-[#fff] hover:bg-[#D4AF37]/20"
+                className="group px-6 py-3 border-2 border-[#F4A9C8] bg-[#1f0a21]/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,143,171,0.8)] hover:border-white hover:bg-[#FF8FAB]/25"
               >
-                <span className="relative z-10 font-serif text-base md:text-lg text-[#D4AF37] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
+                <span className="relative z-10 font-serif text-base md:text-lg text-[#FFB7D5] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
                   上传照片
                 </span>
               </button>
+            ) : (
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleUploadClick}
+                  className="group px-5 py-2.5 border border-[#F4A9C8]/70 bg-[#1f0a21]/60 backdrop-blur-md transition-all duration-300 hover:border-[#FFB7D5] hover:bg-[#FF8FAB]/25"
+                >
+                  <span className="font-serif text-sm text-[#FFE5F1] group-hover:text-white transition-colors whitespace-nowrap">
+                    更换照片 ({uploadedPhotos.length})
+                  </span>
+                </button>
+              </div>
             )}
 
             {/* Share Button - Show when photos are uploaded but link not generated */}
@@ -272,39 +379,39 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({ mode, onToggle, onPhotosUp
                 <button
                   onClick={handleShare}
                   disabled={isSharing}
-                  className="group px-6 py-3 border-2 border-[#D4AF37] bg-black/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_#D4AF37] hover:border-[#fff] hover:bg-[#D4AF37]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group px-6 py-3 border-2 border-[#F4A9C8] bg-[#1f0a21]/70 backdrop-blur-md overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,143,171,0.8)] hover:border-white hover:bg-[#FF8FAB]/25 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span className="relative z-10 font-serif text-base md:text-lg text-[#D4AF37] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
+                  <span className="relative z-10 font-serif text-base md:text-lg text-[#FFB7D5] tracking-[0.1em] group-hover:text-white transition-colors whitespace-nowrap">
                     {uploadProgress || (isSharing ? '生成中...' : '生成分享链接')}
                   </span>
                 </button>
                 {shareError && (
-                  <p className="text-red-400 text-xs font-serif text-right">{shareError}</p>
+                  <p className="text-pink-300 text-xs font-serif text-right">{shareError}</p>
                 )}
               </div>
             )}
 
             {/* Share Link Display - Show after link is generated */}
             {shareLink && (
-              <div className="bg-black/80 backdrop-blur-md border-2 border-[#D4AF37] p-4 max-w-sm">
-                <p className="text-[#F5E6BF] font-serif text-sm mb-2">分享链接已生成</p>
+              <div className="bg-[#1f0a21]/85 backdrop-blur-md border-2 border-[#F4A9C8] p-4 max-w-sm shadow-[0_0_24px_rgba(255,143,171,0.3)]">
+                <p className="text-[#FFE5F1] font-serif text-sm mb-2">分享链接已生成</p>
                 <div className="flex items-center gap-2 mb-2">
                   <input
                     type="text"
                     value={shareLink}
                     readOnly
-                    className="flex-1 bg-black/50 text-[#D4AF37] px-3 py-2 text-xs border border-[#D4AF37]/30 font-mono"
+                    className="flex-1 bg-black/40 text-[#FFB7D5] px-3 py-2 text-xs border border-[#F4A9C8]/40 font-mono"
                   />
                   <button
                     onClick={handleCopyLink}
-                    className="px-3 py-2 border border-[#D4AF37] bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 transition-colors shrink-0"
+                    className="px-3 py-2 border border-[#F4A9C8] bg-[#FF8FAB]/15 hover:bg-[#FF8FAB]/30 transition-colors shrink-0"
                   >
-                    <span className="text-[#D4AF37] text-xs font-serif whitespace-nowrap">
+                    <span className="text-[#FFE5F1] text-xs font-serif whitespace-nowrap">
                       {copied ? '✓ 已复制' : '复制'}
                     </span>
                   </button>
                 </div>
-                <p className="text-[#F5E6BF]/50 text-xs font-serif">
+                <p className="text-[#FFE5F1]/60 text-xs font-serif">
                   30天后过期
                 </p>
               </div>
@@ -314,10 +421,10 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({ mode, onToggle, onPhotosUp
       </div>
 
       {/* Decorative Corners */}
-      <div className="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-[#D4AF37] opacity-50"></div>
-      <div className="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-[#D4AF37] opacity-50"></div>
-      <div className="absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-[#D4AF37] opacity-50"></div>
-      <div className="absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-[#D4AF37] opacity-50"></div>
+      <div className="absolute top-8 left-8 w-12 h-12 border-t border-l border-[#FFB7D5]/45"></div>
+      <div className="absolute top-8 right-8 w-12 h-12 border-t border-r border-[#FFB7D5]/45"></div>
+      <div className="absolute bottom-8 left-8 w-12 h-12 border-b border-l border-[#FFB7D5]/45"></div>
+      <div className="absolute bottom-8 right-8 w-12 h-12 border-b border-r border-[#FFB7D5]/45"></div>
     </div>
   );
 };

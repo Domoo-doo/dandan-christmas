@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 *.jpg
+!public/photos/*.jpg
 
 .vercel
 .env*.local
