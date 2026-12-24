@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { Environment, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
 import { useFrame } from '@react-three/fiber';
@@ -272,18 +272,18 @@ export const Experience: React.FC<ExperienceProps> = ({
       <fog attach="fog" args={['#140417', 26, 62]} />
       <DreamyBackdropDome />
 
-      {/* Soft Pink Gallery Lighting for Polaroids */}
-      <Environment preset="lobby" background={false} blur={0.9} environmentIntensity={0.25} />
-      <ambientLight intensity={0.32} color="#ffd6eb" />
+      {/* Soft Local Pink Gallery Lighting for Polaroids (zero external HDRI fetch -> works smoothly without VPN) */}
+      <hemisphereLight args={['#ffe6f4', '#260a22', 0.7]} />
+      <ambientLight intensity={0.42} color="#ffd6eb" />
       <spotLight
         position={[10, 20, 12]}
         angle={0.3}
         penumbra={1}
-        intensity={1.2}
+        intensity={1.35}
         color="#ffe8f5"
       />
-      <pointLight position={[-10, 6, -10]} intensity={1.0} color="#ff77bc" />
-      <pointLight position={[10, 4, 8]} intensity={0.7} color="#f0b8ff" />
+      <pointLight position={[-10, 6, -10]} intensity={1.1} color="#ff77bc" />
+      <pointLight position={[10, 4, 8]} intensity={0.8} color="#f0b8ff" />
 
       {/* Continuous Drifting Pink Bokeh Snowfall */}
       <PinkSnowfall count={1600} />
